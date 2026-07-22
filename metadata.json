@@ -1,0 +1,8 @@
+{
+  "name": "Zenith 3",
+  "description": "A state-of-the-art manga reading interface featuring RTL, LTR, and Webtoon vertical reading modes with smooth transitions and distraction-free UI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
