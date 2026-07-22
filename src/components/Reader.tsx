@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { ReaderSettings } from '../types';
+import { ReaderSettings, ViewMode } from '../types';
 import { HorizontalViewer } from './HorizontalViewer';
 import { PanelViewer } from './PanelViewer';
 import { ReaderOverlay } from './ReaderOverlay';
@@ -18,6 +18,7 @@ export function Reader({ pages, settings, onSettingsChange, onBack }: Props) {
   const [showUI, setShowUI] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>('guided');
   
   // Panel zoom state
   const [isPanelZoom, setIsPanelZoom] = useState(false);
@@ -189,6 +190,7 @@ export function Reader({ pages, settings, onSettingsChange, onBack }: Props) {
     
     const handleWheel = (e: WheelEvent) => {
       if (showSettings) return;
+      if (viewMode === 'free') return; // Intercept: free pan & zoom mode handles wheel zooming
       if (wheelTimeout) return;
 
       accumulatedDelta += e.deltaY;
@@ -206,7 +208,7 @@ export function Reader({ pages, settings, onSettingsChange, onBack }: Props) {
 
     window.addEventListener('wheel', handleWheel, { passive: true });
     return () => window.removeEventListener('wheel', handleWheel);
-  }, [navigateScroll, showSettings]);
+  }, [navigateScroll, showSettings, viewMode]);
 
   const handleZoneClick = (zone: 'left' | 'right' | 'center') => {
     if (isPanelZoom) {
@@ -220,18 +222,6 @@ export function Reader({ pages, settings, onSettingsChange, onBack }: Props) {
       } else if (zone === 'right') {
         navigatePage(settings.readingMode === 'rtl' ? 'prev' : 'next');
       }
-    }
-  };
-
-  const handleSwipe = (direction: 'left' | 'right' | 'up' | 'down') => {
-    if (direction === 'up') {
-      navigateScroll('next');
-    } else if (direction === 'down') {
-      navigateScroll('prev');
-    } else if (direction === 'left') {
-      navigatePage(settings.readingMode === 'rtl' ? 'prev' : 'next');
-    } else if (direction === 'right') {
-      navigatePage(settings.readingMode === 'rtl' ? 'next' : 'prev');
     }
   };
 
@@ -269,15 +259,14 @@ export function Reader({ pages, settings, onSettingsChange, onBack }: Props) {
           panel={currentPanel}
           settings={settings}
           onClickZone={handleZoneClick}
-          onSwipe={handleSwipe}
         />
       ) : (
         <HorizontalViewer
           pages={pages}
           spread={currentSpread}
           settings={settings}
+          viewMode={viewMode}
           onClickZone={handleZoneClick}
-          onSwipe={handleSwipe}
         />
       )}
 
@@ -289,12 +278,14 @@ export function Reader({ pages, settings, onSettingsChange, onBack }: Props) {
         theme={settings.theme}
         isFullscreen={isFullscreen}
         isPanelZoom={isPanelZoom}
+        viewMode={viewMode}
         debugMode={settings.debugMode}
         onToggleFullscreen={handleToggleFullscreen}
         onOpenSettings={() => setShowSettings(true)}
         onProgressChange={setCurrentPage}
         onBack={onBack || (() => console.log('Go back'))}
         onExitPanelZoom={() => setIsPanelZoom(false)}
+        onViewModeChange={setViewMode}
         onThemeToggle={() => {
           const themes: ('light' | 'dark' | 'oled')[] = ['light', 'dark', 'oled'];
           const currentIndex = themes.indexOf(settings.theme);

@@ -6,7 +6,6 @@ interface Props {
   panel: Panel;
   settings: ReaderSettings;
   onClickZone: (zone: 'left' | 'right' | 'center') => void;
-  onSwipe: (direction: 'left' | 'right' | 'up' | 'down') => void;
   originalWidth?: number;
   originalHeight?: number;
 }
@@ -16,7 +15,6 @@ export function PanelViewer({
   panel, 
   settings, 
   onClickZone, 
-  onSwipe,
   originalWidth = 1200,
   originalHeight = 1600
 }: Props) {
@@ -24,33 +22,6 @@ export function PanelViewer({
     width: typeof window !== 'undefined' ? window.innerWidth : 1200, 
     height: typeof window !== 'undefined' ? window.innerHeight : 800 
   });
-  
-  const [touchStart, setTouchStart] = useState<{x: number, y: number} | null>(null);
-  const [touchEnd, setTouchEnd] = useState<{x: number, y: number} | null>(null);
-  const minSwipeDistance = 50;
-
-  const onTouchStart = (e: React.TouchEvent) => {
-    setTouchEnd(null);
-    setTouchStart({ x: e.targetTouches[0].clientX, y: e.targetTouches[0].clientY });
-  };
-
-  const onTouchMove = (e: React.TouchEvent) => {
-    setTouchEnd({ x: e.targetTouches[0].clientX, y: e.targetTouches[0].clientY });
-  };
-
-  const onTouchEnd = () => {
-    if (!touchStart || !touchEnd) return;
-    const distanceX = touchStart.x - touchEnd.x;
-    const distanceY = touchStart.y - touchEnd.y;
-    
-    if (Math.abs(distanceX) > Math.abs(distanceY)) {
-      if (distanceX > minSwipeDistance) onSwipe('left');
-      else if (distanceX < -minSwipeDistance) onSwipe('right');
-    } else {
-      if (distanceY > minSwipeDistance) onSwipe('up');
-      else if (distanceY < -minSwipeDistance) onSwipe('down');
-    }
-  };
 
   useEffect(() => {
     const handleResize = () => {
@@ -112,9 +83,6 @@ export function PanelViewer({
     <div 
       className="w-full h-screen overflow-hidden flex items-center justify-center cursor-pointer relative"
       onClick={handleZoneClick}
-      onTouchStart={onTouchStart}
-      onTouchMove={onTouchMove}
-      onTouchEnd={onTouchEnd}
     >
       {settings.showAdjacent ? (
         <img 

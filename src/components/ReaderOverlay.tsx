@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Settings, ChevronLeft, Maximize, Minimize, Sun, Moon, Monitor, Bug, X } from 'lucide-react';
-import { Theme } from '../types';
+import { Settings, ChevronLeft, Maximize, Minimize, Sun, Moon, Monitor, Bug, X, Target, Move } from 'lucide-react';
+import { Theme, ViewMode } from '../types';
 import { ShatterButton } from './ui/shatter-button';
 
 interface Props {
@@ -12,6 +12,7 @@ interface Props {
   theme: Theme;
   isFullscreen: boolean;
   isPanelZoom?: boolean;
+  viewMode?: ViewMode;
   debugMode?: boolean;
   onCopyDebug?: () => void;
   onExitPanelZoom?: () => void;
@@ -21,6 +22,7 @@ interface Props {
   onBack: () => void;
   onThemeToggle: () => void;
   onToggleDebug?: () => void;
+  onViewModeChange?: (mode: ViewMode) => void;
 }
 
 export function ReaderOverlay({
@@ -31,6 +33,7 @@ export function ReaderOverlay({
   theme,
   isFullscreen,
   isPanelZoom,
+  viewMode = 'guided',
   debugMode,
   onCopyDebug,
   onExitPanelZoom,
@@ -40,6 +43,7 @@ export function ReaderOverlay({
   onBack,
   onThemeToggle,
   onToggleDebug,
+  onViewModeChange,
 }: Props) {
   const [isDraggingSlider, setIsDraggingSlider] = useState(false);
   const [sliderHoverValue, setSliderHoverValue] = useState<number | null>(null);
@@ -203,6 +207,21 @@ export function ReaderOverlay({
               <div className="w-px h-6 bg-current/10 mx-2"></div>
               
               <div className="flex items-center gap-1.5">
+                <span className="t-tt-wrap inline-block">
+                  <button
+                    onClick={() => onViewModeChange?.(viewMode === 'guided' ? 'free' : 'guided')}
+                    className={`t-tt-trigger p-2.5 rounded-full transition-all active:scale-95 ${
+                      viewMode === 'free' 
+                        ? 'bg-blue-500/20 text-blue-500 ring-1 ring-blue-500/50' 
+                        : 'hover:bg-current/10'
+                    }`}
+                  >
+                    {viewMode === 'guided' ? <Target className="w-4 h-4" /> : <Move className="w-4 h-4" />}
+                  </button>
+                  <span className="t-tt" role="tooltip">
+                    {viewMode === 'guided' ? 'Guided View' : 'Free Pan & Zoom'}
+                  </span>
+                </span>
                 <span className="t-tt-wrap hidden sm:inline-block">
                   <button
                     onClick={onThemeToggle}
